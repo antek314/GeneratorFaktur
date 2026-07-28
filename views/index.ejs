@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator ofert i faktur</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/dashboard"><i class="bi bi-file-earmark-pdf"></i> Oferty i Faktury</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-house"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/clients"><i class="bi bi-people"></i> Klienci</a></li>
+          <li class="nav-item"><a class="nav-link" href="/services"><i class="bi bi-box"></i> Usługi</a></li>
+          <li class="nav-item"><a class="nav-link" href="/documents"><i class="bi bi-files"></i> Dokumenty</a></li>
+          <li class="nav-item"><a class="nav-link" href="/statistics"><i class="bi bi-graph-up"></i> Statystyki</a></li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="/documents/form?type=offer"><i class="bi bi-plus-circle"></i> Nowa oferta</a></li>
+          <li class="nav-item"><a class="nav-link" href="/documents/form?type=invoice"><i class="bi bi-plus-circle"></i> Nowa faktura</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-3">
+    <!-- Komunikaty flash -->
+    <% if (typeof message !== 'undefined' && message) { %>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <%= message %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <% } %>
+
+    <!-- Właściwa treść strony -->
+    <h1 class="h2 mb-3"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card text-bg-primary">
+          <div class="card-body">
+            <h5 class="card-title">Dokumenty</h5>
+            <p class="card-text display-6"><%= stats.total_docs || 0 %></p>
+            <small>Oferty: <%= stats.offers || 0 %> | Faktury: <%= stats.invoices || 0 %></small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-success">
+          <div class="card-body">
+            <h5 class="card-title">Przychód brutto</h5>
+            <p class="card-text display-6"><%= (stats.total_revenue || 0).toFixed(2) %> zł</p>
+            <small>Łącznie ze wszystkich faktur</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-info">
+          <div class="card-body">
+            <h5 class="card-title">Klienci</h5>
+            <p class="card-text display-6"><%= clients.length %></p>
+            <small>Ostatnio dodani</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-warning">
+          <div class="card-body">
+            <h5 class="card-title">Szybkie akcje</h5>
+            <a href="/documents/form?type=offer" class="btn btn-light btn-sm me-1">Oferta</a>
+            <a href="/documents/form?type=invoice" class="btn btn-light btn-sm">Faktura</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-clock-history"></i> Ostatni klienci</div>
+          <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+              <% if (clients.length === 0) { %>
+                <li class="list-group-item text-muted">Brak klientów</li>
+              <% } else { %>
+                <% clients.forEach(c => { %>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><%= c.name %></span>
+                    <span class="badge bg-secondary"><%= c.email || '—' %></span>
+                  </li>
+                <% }) %>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-file-earmark-text"></i> Ostatnie dokumenty</div>
+          <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+              <% if (documents.length === 0) { %>
+                <li class="list-group-item text-muted">Brak dokumentów</li>
+              <% } else { %>
+                <% documents.forEach(d => { %>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                      <span class="badge <%= d.type === 'offer' ? 'bg-info' : 'bg-success' %>">
+                        <%= d.type === 'offer' ? 'OF' : 'FV' %>
+                      </span>
+                      <%= d.number %>
+                    </span>
+                    <span class="text-muted small"><%= (d.total_gross || 0).toFixed(2) %> zł</span>
+                  </li>
+                <% }) %>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

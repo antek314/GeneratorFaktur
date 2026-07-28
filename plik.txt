@@ -1,0 +1,4 @@
+PORT=3000
+EMAIL_USER=twojemail@gmail.com
+EMAIL_PASS=hasloaplikacji
+APP_URL=http://localhost:3000

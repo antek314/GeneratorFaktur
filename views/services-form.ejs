@@ -1,0 +1,80 @@
+<%- include('partials/header.ejs') %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <h4 class="mb-0">
+          <i class="bi <%= service ? 'bi-pencil-square' : 'bi-plus-circle' %> text-primary"></i>
+          <%= service ? 'Edycja usługi' : 'Nowa usługa' %>
+        </h4>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/services/save">
+          <input type="hidden" name="id" value="<%= service ? service.id : '' %>">
+          
+          <div class="mb-3">
+            <label for="name" class="form-label fw-bold">
+              Nazwa <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="name" name="name" 
+                   value="<%= service ? service.name : '' %>" 
+                   placeholder="np. Konsultacja IT" required>
+            <div class="form-text">Nazwa usługi lub produktu.</div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="description" class="form-label">Opis</label>
+            <input type="text" class="form-control" id="description" name="description" 
+                   value="<%= service ? service.description : '' %>" 
+                   placeholder="Krótki opis usługi">
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="unit_price" class="form-label fw-bold">
+                Cena netto <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input type="number" step="0.01" class="form-control" id="unit_price" 
+                       name="unit_price" value="<%= service ? service.unit_price : '0.00' %>" required>
+                <span class="input-group-text">zł</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="tax_rate" class="form-label fw-bold">
+                Stawka VAT <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input type="number" step="0.01" class="form-control" id="tax_rate" 
+                       name="tax_rate" value="<%= service ? service.tax_rate : '23' %>" required>
+                <span class="input-group-text">%</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="unit" class="form-label">Jednostka</label>
+            <input type="text" class="form-control" id="unit" name="unit" 
+                   value="<%= service ? service.unit : 'szt.' %>" 
+                   placeholder="np. szt., godz., m², kg">
+            <div class="form-text">Jednostka miary dla tej usługi (np. sztuka, godzina, metr).</div>
+          </div>
+          
+          <hr>
+          
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <a href="/services" class="btn btn-secondary">
+              <i class="bi bi-arrow-left"></i> Anuluj
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save"></i> Zapisz
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer.ejs') %>

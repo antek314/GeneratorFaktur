@@ -1,0 +1,83 @@
+:root {
+  --primary: #0d6efd;
+  --primary-dark: #0a58ca;
+}
+
+body {
+  background-color: #f8f9fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border-radius: 0.5rem;
+}
+
+.card-header {
+  background-color: rgba(13, 110, 253, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  font-weight: 600;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.6rem 0.75rem;
+  vertical-align: middle;
+}
+
+.badge {
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.btn-group-sm .btn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.display-6 {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+/* Formularze */
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Tabela pozycji */
+#itemsTable .form-control-sm {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.4rem;
+}
+
+#itemsTable td {
+  padding: 0.3rem 0.4rem;
+  vertical-align: middle;
+}
+
+.item-total {
+  font-weight: 600;
+  color: #0d6efd;
+  text-align: right;
+}
+
+/* Responsywność */
+@media (max-width: 768px) {
+  .navbar .container-fluid {
+    padding: 0 10px;
+  }
+  .table-responsive {
+    font-size: 0.85rem;
+  }
+  .btn-group-sm .btn {
+    padding: 0.15rem 0.35rem;
+    font-size: 0.7rem;
+  }
+}

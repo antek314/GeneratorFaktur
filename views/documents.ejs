@@ -1,0 +1,108 @@
+<%- include('partials/header.ejs') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+  <h1 class="h2"><i class="bi bi-files"></i> Dokumenty</h1>
+  <div>
+    <a href="/documents?type=all" class="btn btn-outline-secondary btn-sm">Wszystkie</a>
+    <a href="/documents?type=offer" class="btn btn-outline-info btn-sm">Oferty</a>
+    <a href="/documents?type=invoice" class="btn btn-outline-success btn-sm">Faktury</a>
+    <a href="/documents/form?type=offer" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nowa oferta</a>
+    <a href="/documents/form?type=invoice" class="btn btn-success btn-sm"><i class="bi bi-plus-circle"></i> Nowa faktura</a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-striped mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Nr</th>
+            <th>Typ</th>
+            <th>Klient</th>
+            <th>Data</th>
+            <th>Termin</th>
+            <th>Status</th>
+            <th class="text-end">Kwota brutto</th>
+            <th class="text-end">Akcje</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (documents.length === 0) { %>
+            <tr><td colspan="8" class="text-center text-muted py-4">Brak dokumentów</td></tr>
+          <% } else { %>
+            <% documents.forEach(d => { %>
+              <tr>
+                <td><strong><%= d.number %></strong></td>
+                <td>
+                  <span class="badge <%= d.type === 'offer' ? 'bg-info' : 'bg-success' %>">
+                    <%= d.type === 'offer' ? 'Oferta' : 'Faktura' %>
+                  </span>
+                </td>
+                <td><%= d.client_name || '—' %></td>
+                <td><%= d.issue_date || '—' %></td>
+                <td><%= d.due_date || '—' %></td>
+                <td>
+                  <span class="badge <%= d.status === 'draft' ? 'bg-secondary' : d.status === 'sent' ? 'bg-warning' : 'bg-success' %>">
+                    <%= d.status === 'draft' ? 'Szkic' : d.status === 'sent' ? 'Wysłane' : 'Opłacone' %>
+                  </span>
+                </td>
+                <td class="text-end fw-bold"><%= (d.total_gross || 0).toFixed(2) %> zł</td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a href="/documents/pdf/<%= d.id %>" target="_blank" class="btn btn-outline-primary" title="Podgląd PDF"><i class="bi bi-eye"></i></a>
+                    <a href="/documents/download/<%= d.id %>" class="btn btn-outline-success" title="Pobierz PDF"><i class="bi bi-download"></i></a>
+                    <button class="btn btn-outline-info" title="Wyślij email" data-bs-toggle="modal" data-bs-target="#emailModal" data-id="<%= d.id %>" data-email="<%= d.client_email %>" data-number="<%= d.number %>"><i class="bi bi-envelope"></i></button>
+                    <a href="/documents/form?id=<%= d.id %>" class="btn btn-outline-secondary" title="Edytuj"><i class="bi bi-pencil"></i></a>
+                    <a href="/documents/delete/<%= d.id %>" class="btn btn-outline-danger" title="Usuń" onclick="return confirm('Czy na pewno usunąć ten dokument?')"><i class="bi bi-trash"></i></a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal wysyłki email -->
+<div class="modal fade" id="emailModal" tabindex="-1" aria-labelledby="emailModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="emailModalLabel"><i class="bi bi-envelope"></i> Wyślij dokument</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="emailForm" method="post">
+        <div class="modal-body">
+          <p>Wyślij dokument <strong id="docNumber">—</strong> na adres email:</p>
+          <input type="email" class="form-control" id="emailInput" name="email" placeholder="klient@example.com" required>
+          <small class="text-muted">Jeśli pole pozostanie puste, użyjemy adresu klienta zapisanego w systemie.</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Wyślij</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('emailModal');
+  modal.addEventListener('show.bs.modal', function(event) {
+    const button = event.relatedTarget;
+    const id = button.getAttribute('data-id');
+    const email = button.getAttribute('data-email') || '';
+    const number = button.getAttribute('data-number') || '—';
+    
+    document.getElementById('docNumber').textContent = number;
+    document.getElementById('emailInput').value = email;
+    document.getElementById('emailForm').action = '/documents/send-email/' + id;
+  });
+});
+</script>
+
+<%- include('partials/footer.ejs') %>

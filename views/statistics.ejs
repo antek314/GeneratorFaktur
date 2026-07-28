@@ -1,0 +1,145 @@
+<%- include('partials/header.ejs') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2"><i class="bi bi-graph-up text-primary"></i> Statystyki</h1>
+  <span class="badge bg-secondary fs-6"><%= new Date().toLocaleDateString('pl-PL') %></span>
+</div>
+
+<!-- Karty statystyk -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="card text-bg-primary h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-people"></i> Klienci</h6>
+        <p class="card-text display-6"><%= totalClients %></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card text-bg-success h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-box"></i> Usługi</h6>
+        <p class="card-text display-6"><%= totalServices %></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card text-bg-info h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-files"></i> Dokumenty</h6>
+        <p class="card-text display-6"><%= docStats.total || 0 %></p>
+        <small>Oferty: <%= docStats.offers || 0 %> | Faktury: <%= docStats.invoices || 0 %></small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card text-bg-warning h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-wallet2"></i> Przychód brutto</h6>
+        <p class="card-text display-6"><%= (docStats.total_revenue || 0).toFixed(2) %> zł</p>
+        <small>Szkic: <%= docStats.drafts || 0 %>, Wysłane: <%= docStats.sent || 0 %>, Opłacone: <%= docStats.paid || 0 %></small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wykres i top klienci -->
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <i class="bi bi-bar-chart"></i> Miesięczne przychody (ostatnie 12 miesięcy)
+      </div>
+      <div class="card-body">
+        <canvas id="revenueChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <i class="bi bi-trophy"></i> Top 5 klientów
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          <% if (topClients.length === 0) { %>
+            <li class="list-group-item text-muted text-center">Brak danych</li>
+          <% } else { %>
+            <% topClients.forEach(c => { %>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person"></i> <%= c.name %></span>
+                <span class="badge bg-primary rounded-pill"><%= (c.total_spent || 0).toFixed(2) %> zł</span>
+              </li>
+            <% }) %>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Skrypt do wykresu -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+  const monthlyData = <%- JSON.stringify(monthlyRevenue) %>;
+
+  // Jeśli brak danych, wyświetl komunikat
+  if (!monthlyData || monthlyData.length === 0) {
+    ctx.canvas.parentElement.innerHTML = '<p class="text-muted text-center py-4">Brak danych do wyświetlenia</p>';
+    return;
+  }
+
+  const labels = monthlyData.map(d => d.month);
+  const revenues = monthlyData.map(d => d.revenue || 0);
+  const counts = monthlyData.map(d => d.count || 0);
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Przychód (zł)',
+          data: revenues,
+          backgroundColor: 'rgba(13, 110, 253, 0.7)',
+          borderColor: 'rgba(13, 110, 253, 1)',
+          borderWidth: 1,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Liczba faktur',
+          data: counts,
+          type: 'line',
+          borderColor: 'rgba(255, 193, 7, 1)',
+          backgroundColor: 'rgba(255, 193, 7, 0.1)',
+          tension: 0.3,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'top' }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return value + ' zł'; }
+          }
+        },
+        y1: {
+          beginAtZero: true,
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+});
+</script>
+
+<%- include('partials/footer.ejs') %>
